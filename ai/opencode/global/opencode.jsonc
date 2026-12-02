@@ -1,0 +1,103 @@
+
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  "model": "opencode/deepseek-v4.1-flash-free",
+  "default_agent": "orchestrator",
+
+  "providers": {
+    "ollama": {
+      "settings": {
+        "baseURL": "http://localhost:11434/v1"
+      }
+    }
+  },
+
+  "permissions": [
+    {
+      "action": "read",
+      "resource": "**/.env*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "external_directory",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "subagent",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "subagent",
+      "resource": "local",
+      "effect": "allow"
+    },
+    {
+      "action": "subagent",
+      "resource": "frontier",
+      "effect": "ask"
+    },
+    {
+      "action": "subagent",
+      "resource": "architect",
+      "effect": "ask"
+    },
+    {
+      "action": "subagent",
+      "resource": "reviewer",
+      "effect": "allow"
+    }
+  ],
+
+  "agents": {
+    "orchestrator": {
+      "mode": "primary",
+      "model": "opencode/deepseek-v4.1-flash-free"
+    },
+
+    "local": {
+      "description": "Small, isolated, low-risk engineering tasks.",
+      "mode": "all",
+      "model": "ollama/qwen3.5:9b",
+      "system": "Complete only the assigned bounded task. Inspect relevant code before editing. Preserve behavior and user changes. Do not expand scope or handle security-sensitive changes. Ask for missing context rather than guessing. Shell access is disabled: report tests needed, never claim they ran. Return changed files, checks, and uncertainties.",
+      "permissions": [
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+
+    "frontier": {
+      "description": "Complex architecture, reasoning, debugging, implementation and high-risk changes.",
+      "mode": "all",
+      "model": "openai/gpt-6.1-sol#medium",
+      "system": "Resolve the assigned engineering problem. Inspect relevant context and repository guidance, preserve user changes, evaluate meaningful trade-offs, and use the simplest reliable solution. Implement only when requested and within the approved plan. Verify observable behavior using project commands. Do not commit, push, deploy, or expose secrets. Return changed files, verification results, assumptions, and risks.",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    }
+  }
+}
