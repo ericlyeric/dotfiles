@@ -14,10 +14,20 @@
   },
 
   "permissions": [
-    // File access
+    // Native file operations
     { "action": "read", "resource": "*", "effect": "allow" },
+    { "action": "glob", "resource": "*", "effect": "allow" },
+    { "action": "grep", "resource": "*", "effect": "allow" },
+    { "action": "edit", "resource": "*", "effect": "allow" },
+
+    // Sensitive files
+    { "action": "read", "resource": ".env*", "effect": "deny" },
     { "action": "read", "resource": "**/.env*", "effect": "deny" },
-    { "action": "edit", "resource": "*", "effect": "ask" },
+    { "action": "edit", "resource": ".env*", "effect": "ask" },
+    { "action": "edit", "resource": "**/.env*", "effect": "ask" },
+    { "action": "read", "resource": "**/*.pem", "effect": "deny" },
+    { "action": "read", "resource": "**/*.key", "effect": "deny" },
+    { "action": "read", "resource": "**/*.jks", "effect": "deny" },
 
     // Shell defaults
     { "action": "shell", "resource": "*", "effect": "ask" },
@@ -25,23 +35,89 @@
     // Repository exploration
     { "action": "shell", "resource": "ls *", "effect": "allow" },
     { "action": "shell", "resource": "pwd *", "effect": "allow" },
+    { "action": "shell", "resource": "cd *", "effect": "allow" },
     { "action": "shell", "resource": "tree *", "effect": "allow" },
     { "action": "shell", "resource": "rg *", "effect": "allow" },
+    { "action": "shell", "resource": "grep *", "effect": "allow" },
     { "action": "shell", "resource": "which *", "effect": "allow" },
     { "action": "shell", "resource": "wc *", "effect": "allow" },
+    { "action": "shell", "resource": "echo *", "effect": "allow" },
+    { "action": "shell", "resource": "printf *", "effect": "allow" },
+    { "action": "shell", "resource": "mkdir *", "effect": "allow" },
 
     // Git inspection
     { "action": "shell", "resource": "git status *", "effect": "allow" },
     { "action": "shell", "resource": "git diff *", "effect": "allow" },
     { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "git show *", "effect": "allow" },
     { "action": "shell", "resource": "git branch --list *", "effect": "allow" },
     { "action": "shell", "resource": "git ls-files *", "effect": "allow" },
+    { "action": "shell", "resource": "git rev-parse *", "effect": "allow" },
 
-    // Destructive operations
+    // Development environment
+    { "action": "shell", "resource": "node --version", "effect": "allow" },
+    { "action": "shell", "resource": "npm --version", "effect": "allow" },
+    { "action": "shell", "resource": "pnpm --version", "effect": "allow" },
+    { "action": "shell", "resource": "yarn --version", "effect": "allow" },
+    { "action": "shell", "resource": "npm ls *", "effect": "allow" },
+    { "action": "shell", "resource": "npm run", "effect": "allow" },
+
+    // Tests
+    { "action": "shell", "resource": "npm test *", "effect": "allow" },
+    { "action": "shell", "resource": "npm run test *", "effect": "allow" },
+    { "action": "shell", "resource": "pnpm test *", "effect": "allow" },
+    { "action": "shell", "resource": "pnpm run test *", "effect": "allow" },
+    { "action": "shell", "resource": "yarn test *", "effect": "allow" },
+
+    // Linting and type checking
+    { "action": "shell", "resource": "npm run lint *", "effect": "allow" },
+    { "action": "shell", "resource": "npm run typecheck *", "effect": "allow" },
+    { "action": "shell", "resource": "npm run type-check *", "effect": "allow" },
+    { "action": "shell", "resource": "pnpm lint *", "effect": "allow" },
+    { "action": "shell", "resource": "pnpm typecheck *", "effect": "allow" },
+    { "action": "shell", "resource": "yarn lint *", "effect": "allow" },
+    { "action": "shell", "resource": "yarn typecheck *", "effect": "allow" },
+    { "action": "shell", "resource": "npx --no-install tsc *", "effect": "allow" },
+    { "action": "shell", "resource": "npx --no-install eslint *", "effect": "allow" },
+
+    // Builds
+    { "action": "shell", "resource": "npm run build *", "effect": "allow" },
+    { "action": "shell", "resource": "pnpm build *", "effect": "allow" },
+    { "action": "shell", "resource": "yarn build *", "effect": "allow" },
+
+    // Mobile development diagnostics
+    { "action": "shell", "resource": "adb devices *", "effect": "allow" },
+    { "action": "shell", "resource": "adb logcat *", "effect": "allow" },
+    { "action": "shell", "resource": "java -version", "effect": "allow" },
+    { "action": "shell", "resource": "npx --no-install expo config *", "effect": "allow" },
+
+    // Docker diagnostics
+    { "action": "shell", "resource": "docker ps *", "effect": "allow" },
+    { "action": "shell", "resource": "docker logs *", "effect": "allow" },
+    { "action": "shell", "resource": "docker images *", "effect": "allow" },
+
+    // Operations requiring approval
+    { "action": "shell", "resource": "find *", "effect": "ask" },
+    { "action": "shell", "resource": "cat *", "effect": "ask" },
+    { "action": "shell", "resource": "head *", "effect": "ask" },
+    { "action": "shell", "resource": "tail *", "effect": "ask" },
+    { "action": "shell", "resource": "rm *", "effect": "ask" },
+    { "action": "shell", "resource": "mv *", "effect": "ask" },
+    { "action": "shell", "resource": "npm install *", "effect": "ask" },
+    { "action": "shell", "resource": "git commit *", "effect": "ask" },
+    { "action": "shell", "resource": "git reset *", "effect": "ask" },
+    { "action": "shell", "resource": "git clean *", "effect": "ask" },
+
+    // Block sensitive operations
+    { "action": "shell", "resource": "sudo *", "effect": "deny" },
     { "action": "shell", "resource": "git push *", "effect": "deny" },
+    { "action": "shell", "resource": "npm publish *", "effect": "deny" },
 
     // External directories
     { "action": "external_directory", "resource": "*", "effect": "ask" },
+    { "action": "external_directory", "resource": "~/.config/opencode", "effect": "allow" },
+    { "action": "external_directory", "resource": "~/.config/opencode/*", "effect": "allow" },
+    { "action": "edit", "resource": "~/.config/opencode/*", "effect": "ask" },
 
     // Agent delegation
     { "action": "subagent", "resource": "*", "effect": "deny" },
@@ -63,16 +139,8 @@
       "model": "ollama/qwen3.5:9b",
       "system": "Complete only the assigned bounded task. Inspect relevant code before editing. Preserve behavior and user changes. Do not expand scope or handle security-sensitive changes. Ask for missing context rather than guessing. Shell access is disabled: report tests needed, never claim they ran. Return changed files, checks, and uncertainties.",
       "permissions": [
-        {
-          "action": "shell",
-          "resource": "*",
-          "effect": "deny"
-        },
-        {
-          "action": "subagent",
-          "resource": "*",
-          "effect": "deny"
-        }
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "*", "effect": "deny" }
       ]
     },
 
@@ -82,12 +150,31 @@
       "model": "openai/gpt-6.1-sol#medium",
       "system": "Resolve the assigned engineering problem. Inspect relevant context and repository guidance, preserve user changes, evaluate meaningful trade-offs, and use the simplest reliable solution. Implement only when requested and within the approved plan. Verify observable behavior using project commands. Do not commit, push, deploy, or expose secrets. Return changed files, verification results, assumptions, and risks.",
       "permissions": [
-        {
-          "action": "subagent",
-          "resource": "*",
-          "effect": "deny"
-        }
+        { "action": "subagent", "resource": "*", "effect": "deny" }
       ]
-    }
+    },
+
+    "reviewer": {
+      "description": "Independent code review.",
+      "mode": "subagent",
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "git diff *", "effect": "allow" },
+        { "action": "shell", "resource": "git status *", "effect": "allow" },
+        { "action": "subagent", "resource": "*", "effect": "deny" }
+      ]
+    },
+
+    "verifier": {
+      "description": "Verify implementation against acceptance criteria.",
+      "mode": "subagent",
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "*", "effect": "deny" }
+      ]
+    }    
   }
 }
