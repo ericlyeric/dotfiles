@@ -37,6 +37,27 @@ if [[ -e "$TARGET_DIR/opencode.json" || -L "$TARGET_DIR/opencode.json" ]]; then
   exit 1
 fi
 
+# Do not move/write through managed directory symlinks into a source checkout.
+# Check every parent before the first mutation, including nested skill directories.
+check_parent_directories() {
+  local parent
+  parent="$(dirname "$1")"
+  while [[ "$parent" == "$TARGET_DIR" || "$parent" == "$TARGET_DIR/"* ]]; do
+    if [[ -L "$parent" ]]; then
+      printf 'Refusing symlinked install directory: %s. Reconcile it manually before installing.\n' "$parent" >&2
+      return 1
+    fi
+    parent="$(dirname "$parent")"
+  done
+}
+
+for relative in commands/route.md commands/review-app.md; do
+  check_parent_directories "$TARGET_DIR/$relative"
+done
+while IFS= read -r -d '' source; do
+  check_parent_directories "$TARGET_DIR/${source#"$SOURCE_DIR"/}"
+done < <(find "$SOURCE_DIR" -type f -print0)
+
 printf 'Installing OpenCode harness into %s\n' "$TARGET_DIR"
 
 backup_target() {

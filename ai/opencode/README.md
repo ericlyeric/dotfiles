@@ -62,8 +62,8 @@ For strict offline use, restrict network access separately.
 ## Permissions and trust
 
 Ordinary development actions, shell, installation, checks, skills and named lead
-delegation run without approval popups. Workers cannot launch agents or mutate Git;
-the reviewer only has read/glob/grep. Blocked actions fail rather than wait on a
+delegation run without approval popups. Direct worker delegation and Git mutation
+commands are denied; the reviewer only has read/glob/grep. Blocked actions fail rather than wait on a
 routine approval dialog. Agents must report boundaries and continue useful work.
 
 External directories are denied except `/tmp/opencode`, development caches, OpenCode
@@ -75,6 +75,9 @@ Secret environment/key reads and real environment-file edits are denied; `.env.e
 is allowed. Global delivery, destructive Git operations, privileged administration
 and common release/deployment CLIs are denied. The deny list is intentionally not an
 exhaustive recognizer of all destructive command variants or external APIs.
+Git/GH use canonical command allowlists; use the shell's working-directory option
+instead of `git -C`, and run GH commands inside the confirmed repository rather
+than using global `-R`/`--repo` options. These alternate prefixes are denied.
 
 **Shell scripts run with your host user's filesystem/network authority.** Native
 file rules, command patterns, ownership instructions and directory inference do
@@ -82,6 +85,8 @@ not isolate shell access or protect every secret. Do not use this permissive
 harness in untrusted repositories. Use a dedicated development user/container
 with narrowly scoped credentials for stronger unattended isolation. No blanket
 `--auto` switch is needed; it does not override configured denies.
+Read denies alone also do not constrain every search tool: grep matches query
+text, not file paths. Never search secret files; no secret-isolation guarantee is made.
 
 ## Opt-in project delivery
 
@@ -100,6 +105,84 @@ For each trusted project:
    do not inherit those agent-specific exceptions.
 4. Retain force/deletion/merge restrictions. Do not disable existing pipelines
    silently. Resolve unapproved side effects before enabling unattended delivery.
+
+### Project setup
+
+Create a root `opencode.jsonc` (or merge into the existing `opencode.json` /
+`opencode.jsonc`; `.opencode/opencode.json(c)` is also discovered). Do not keep
+both config forms or copy global rules — record only delivery exceptions and
+project boundaries.
+
+Record the authorization in the project `AGENTS.md` so later sessions can
+confirm scope without asking again:
+
+```markdown
+## Delivery authorization
+
+Adopted 2026-12-05 for github.com/<owner>/<repo>:
+
+- The lead may create `ai/<task>` branches, commit task-only changes, push those
+  branches to `origin`, and create/update one draft PR per requested task.
+- Base branch: `main`. Branch pushes trigger PR CI only; no deploy, preview or
+  paid resources.
+- Never merge, force-push, delete remote branches, release, deploy or spend
+  money.
+```
+
+Merge the delivery block into the project config under
+`agents.orchestrator.permissions`, not top-level `permissions`. Agent rules are
+appended after global rules, so this refines the global `git *` / `gh *` denies
+for the lead only:
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "agents": {
+    "orchestrator": {
+      "permissions": [
+        { "action": "shell", "resource": "git push *", "effect": "allow" },
+        { "action": "shell", "resource": "gh pr create *", "effect": "allow" },
+        { "action": "shell", "resource": "gh pr edit *", "effect": "allow" },
+        { "action": "shell", "resource": "git push *--force*", "effect": "deny" },
+        { "action": "shell", "resource": "git push -f*", "effect": "deny" },
+        { "action": "shell", "resource": "git push * -f*", "effect": "deny" },
+        { "action": "shell", "resource": "git push *--delete*", "effect": "deny" },
+        { "action": "shell", "resource": "git push -d*", "effect": "deny" },
+        { "action": "shell", "resource": "git push * -d*", "effect": "deny" },
+        { "action": "shell", "resource": "git push *--mirror*", "effect": "deny" },
+        { "action": "shell", "resource": "git push * +*", "effect": "deny" },
+        { "action": "shell", "resource": "git push * :*", "effect": "deny" },
+        { "action": "shell", "resource": "gh pr merge *", "effect": "deny" }
+      ]
+    }
+  }
+}
+```
+
+This is the same block as `project/delivery.opencode.jsonc.example`. Keep the
+force/deletion/merge denies: the allow patterns do not restrict the remote or
+branch, so the `AGENTS.md` scope and lead instructions must.
+
+Verify discovery from the project root after saving; config reloads live:
+
+```bash
+opencode debug config
+opencode debug agents
+```
+
+Confirm `orchestrator` has the delivery allows and other agents do not. Use
+`/reload` only if an existing session still shows old rules.
+
+Other recommended project harness settings:
+
+- Replace `project/template/AGENTS.md` TODOs with real commands, architecture
+  and conventions; keep `docs/plan.md` as the single active-task record.
+- Add `external_directory` allowances only for trusted worktrees, SDKs or
+  fixtures outside the checkout; leave the global deny otherwise.
+- Do not duplicate global rules or weaken global denies; project config should
+  contain only delivery exceptions and project-specific boundaries.
+- Keep one task branch and one draft PR per task; delivery access is never
+  permission to merge, force-push, deploy or spend money.
 
 Permission patterns do not enforce branch names, remotes or draft status.
 Instructions and repository controls must enforce those boundaries. Agent rules
@@ -147,6 +230,8 @@ The installer copies rather than merges config. Review the dry run and reconcile
 machine-specific provider/settings changes before installing. Existing `opencode.json`
 stops installation to avoid competing config files. No software/model installation,
 credentials, runtime service files or project templates are copied.
+Symlinked managed directories are rejected before any files are moved or copied,
+so retirement cannot remove files through a symlink into a source checkout.
 
 OpenCode reloads config automatically; use `/reload` after this migration to
 rebuild registries if retired profiles/commands linger. This does not require a

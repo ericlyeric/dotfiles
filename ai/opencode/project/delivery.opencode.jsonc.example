@@ -16,6 +16,8 @@
         { "action": "shell", "resource": "git push -d*", "effect": "deny" },
         { "action": "shell", "resource": "git push * -d*", "effect": "deny" },
         { "action": "shell", "resource": "git push *--mirror*", "effect": "deny" },
+        { "action": "shell", "resource": "git push * +*", "effect": "deny" },
+        { "action": "shell", "resource": "git push * :*", "effect": "deny" },
         { "action": "shell", "resource": "gh pr merge *", "effect": "deny" }
       ]
     }
