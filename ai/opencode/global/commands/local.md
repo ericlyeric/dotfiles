@@ -6,4 +6,4 @@ subagent: false
 ---
 
 Use only the local model. Do not delegate to cloud models. Complete this bounded
-task, or explain why it needs a different tier: $ARGUMENTS
+task, or explain the capacity blocker without silently changing models: $ARGUMENTS

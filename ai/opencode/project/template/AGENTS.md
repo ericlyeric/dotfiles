@@ -9,13 +9,19 @@ as unresolved, not requirements to invent.
 ## Collaboration
 
 - The user owns product scope, user journeys, and acceptance criteria.
-- Before a new milestone, agree on scope/non-goals and the smallest vertical slice.
+- A requested task authorizes routine implementation planning and execution.
+  Before a materially new product direction, agree on scope/non-goals.
 - Ask about blocking ambiguities; surface reversible assumptions without stalling.
 - Use the global orchestrator for routine work, architect for significant design
   decisions with approval, and reviewer for meaningful completed features.
 - Do not require architecture/review delegation for every small change.
-- Record approved design decisions in `docs/decisions.md` and active work in
-  `docs/plan.md`. Never treat a proposal as an approved decision.
+- Record significant approved decisions in `docs/decisions.md` and substantial
+  active work in `docs/plan.md`. Never treat a proposal as an approved decision.
+- Default to lead plus one worker; add a second for genuinely independent work.
+  Lead owns shared interfaces, dependencies/lockfiles, migrations, services, Git,
+  delivery and the task record. Assign exclusive file ownership.
+- Workers run scoped checks; lead verifies the integrated result. Coordinate ports,
+  disposable databases and generated files; serialize shared mutable checks.
 
 ## Architecture
 
@@ -55,3 +61,23 @@ Verify acceptance criteria and important failure paths. For web, check keyboard
 access and mobile/desktop layouts; for mobile, check relevant iOS/Android behavior,
 permissions, network loss, navigation/back, and safe areas. Report untested device
 or simulator behavior explicitly. Finish with changed files, checks, and risks.
+
+## Delivery authorization (opt-in; inactive until adopted)
+
+No standing delivery authorization is granted by copying this template.
+Before adopting it, confirm:
+
+- Repository remote: TODO (exact owner/repository and remote).
+- Base/protected branches: TODO.
+- Push/PR-triggered CI, deployment and paid-resource effects: TODO.
+
+After the owner explicitly adopts a policy for the confirmed remote, record its
+scope and date here. Suggested scope: the lead may create ai/<task> branches,
+commit task-only changes, push those branches and create/update one draft PR per
+requested task without repeated approval. Never merge, force-push, delete remote
+branches, release, change repo settings, deploy or spend money.
+
+Use `deliver-pr`; read relevant review comments when asked and update the same PR.
+Adopt the permission exceptions in `ai/opencode/project/delivery.opencode.jsonc.example`
+from the dotfiles harness only after checking automation side effects. Those rules
+enable commands; they do not enforce branch names or grant user authorization.

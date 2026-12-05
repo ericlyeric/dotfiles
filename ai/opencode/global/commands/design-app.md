@@ -1,5 +1,5 @@
 ---
-description: Collaboratively plan an app; request approval before frontier architecture advice.
+description: Collaboratively plan an app or milestone without implementing.
 agent: orchestrator
 model: opencode/deepseek-v4.1-flash-free
 ---
@@ -10,5 +10,6 @@ milestone: $ARGUMENTS
 Summarize users, key journeys, platforms, MVP scope/non-goals, acceptance criteria,
 and unresolved constraints. Ask only blocking questions. Propose the smallest useful
 vertical slice. Offer the read-only architect for expensive-to-reverse decisions,
-requesting approval before launching it. Do not implement until the user approves
-the plan. Persist approved decisions and the plan only with permission.
+requesting authorization unless a standing model budget already covers it. Do not
+implement this planning-only request. Record proposals separately from approved
+decisions in the project brief/plan.

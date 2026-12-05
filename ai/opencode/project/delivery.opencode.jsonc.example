@@ -1,0 +1,23 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // Merge into project opencode.jsonc ONLY after explicit delivery authorization
+  // for a confirmed remote and inspection of push/PR-triggered side effects.
+  // Patterns do not enforce ai/* branches, draft status or an allowed remote.
+  "agents": {
+    "orchestrator": {
+      "permissions": [
+        { "action": "shell", "resource": "git push *", "effect": "allow" },
+        { "action": "shell", "resource": "gh pr create *", "effect": "allow" },
+        { "action": "shell", "resource": "gh pr edit *", "effect": "allow" },
+        { "action": "shell", "resource": "git push *--force*", "effect": "deny" },
+        { "action": "shell", "resource": "git push -f*", "effect": "deny" },
+        { "action": "shell", "resource": "git push * -f*", "effect": "deny" },
+        { "action": "shell", "resource": "git push *--delete*", "effect": "deny" },
+        { "action": "shell", "resource": "git push -d*", "effect": "deny" },
+        { "action": "shell", "resource": "git push * -d*", "effect": "deny" },
+        { "action": "shell", "resource": "git push *--mirror*", "effect": "deny" },
+        { "action": "shell", "resource": "gh pr merge *", "effect": "deny" }
+      ]
+    }
+  }
+}

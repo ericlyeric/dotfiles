@@ -14,7 +14,7 @@ usage() {
 Usage: install.sh [--dry-run] [--help]
 
 Copy global/ into ${XDG_CONFIG_HOME:-$HOME/.config}/opencode.
-Changed files are backed up; identical and unrelated files are left alone.
+Changed and retired harness files are backed up; unrelated files are left alone.
 EOF
 }
 
@@ -38,6 +38,36 @@ if [[ -e "$TARGET_DIR/opencode.json" || -L "$TARGET_DIR/opencode.json" ]]; then
 fi
 
 printf 'Installing OpenCode harness into %s\n' "$TARGET_DIR"
+
+backup_target() {
+  local target="$1" relative="$2"
+  if [[ -z "$BACKUP_DIR" ]]; then
+    mkdir -p "$CONFIG_HOME/opencode-backups"
+    BACKUP_DIR="$(mktemp -d "$CONFIG_HOME/opencode-backups/$(date +%Y%m%d-%H%M%S).XXXXXX")"
+    printf 'Backups: %s\n' "$BACKUP_DIR"
+  fi
+  mkdir -p "$BACKUP_DIR/$(dirname "$relative")"
+  mv "$target" "$BACKUP_DIR/$relative"
+}
+
+# Explicit retired paths only: never prune arbitrary user-defined agents/commands.
+# Inline local/frontier/verifier definitions disappear with the replaced config.
+for relative in commands/route.md commands/review-app.md; do
+  target="$TARGET_DIR/$relative"
+  if [[ ! -e "$target" && ! -L "$target" ]]; then
+    continue
+  fi
+  if [[ -d "$target" && ! -L "$target" ]]; then
+    printf 'Cannot retire directory as a file: %s\n' "$target" >&2
+    exit 1
+  fi
+  if [[ "$DRY_RUN" == true ]]; then
+    printf 'Would back up and retire: %s\n' "$relative"
+  else
+    backup_target "$target" "$relative"
+    printf 'Retired: %s\n' "$relative"
+  fi
+done
 
 while IFS= read -r -d '' source; do
   relative="${source#"$SOURCE_DIR"/}"
@@ -63,13 +93,7 @@ while IFS= read -r -d '' source; do
   fi
 
   if [[ -e "$target" || -L "$target" ]]; then
-    if [[ -z "$BACKUP_DIR" ]]; then
-      mkdir -p "$CONFIG_HOME/opencode-backups"
-      BACKUP_DIR="$(mktemp -d "$CONFIG_HOME/opencode-backups/$(date +%Y%m%d-%H%M%S).XXXXXX")"
-      printf 'Backups: %s\n' "$BACKUP_DIR"
-    fi
-    mkdir -p "$BACKUP_DIR/$(dirname "$relative")"
-    mv "$target" "$BACKUP_DIR/$relative"
+    backup_target "$target" "$relative"
   fi
 
   mkdir -p "$(dirname "$target")"

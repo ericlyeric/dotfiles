@@ -1,132 +1,190 @@
-# OpenCode harness
+# OpenCode autonomous development harness
 
-Global OpenCode configuration for macOS and Linux.
+Global OpenCode V2 configuration for trusted personal development on Linux/macOS.
+One authorized task → lead and useful independent workers → integrated checks →
+independent review → one draft PR where explicitly authorized. Human owns merge
+and deployment. This is not an always-on task scheduler or a sandbox.
 
-## Models and routing
+## Agents and models
 
-| Role | Model | When |
+| Role | Default model | Responsibility |
 | --- | --- | --- |
-| Orchestrator / routine cloud work | `opencode/deepseek-v4.1-flash-free` | Planning with you, routine implementation, integration, verification |
-| Local worker | `ollama/qwen3.5:9b` | Bounded, low-risk edits with clear acceptance criteria |
-| Frontier worker | `openai/gpt-6.1-sol#medium` | Hard debugging, security-sensitive work, complex implementation |
-| Architect (read-only) | `openai/gpt-6.1-sol#medium` | Significant design milestones, with approval |
-| Reviewer (read-only) | `opencode/deepseek-v4.1-flash-free` | Independent feature/release review |
+| `orchestrator` | `opencode/deepseek-v4.1-flash-free` | Lead, implementation, integration, verification, authorized Git/PR delivery |
+| `worker-a`, `worker-b` | Same free model | Bounded implementation and scoped checks; no nested delegation or Git mutation |
+| `reviewer` | Same free model | Independent read-only review; no shell; lead supplies diff/check evidence |
+| `architect` | `openai/gpt-6.1-sol#medium` | Optional read-only design advice, only with explicit paid-use authorization/budget |
+| `local` | `ollama/qwen3.5:9b` | Optional direct local session, with shell/checks |
+| `frontier` | `openai/gpt-6.1-sol#medium` | Optional explicitly selected direct frontier session |
 
-DeepSeek is a reasonable starting point, not a claim that it wins every coding
-benchmark. Its free endpoint is currently listed in the OpenCode catalog, and the
-[Console documentation](https://opencode.ai/docs/console/models#free-models)
-states zero retention and no training use. Free availability is temporary and
-capacity is not guaranteed. Recheck pricing, availability, and privacy terms
-before relying on any cloud endpoint for sensitive work. Hy4 flash Free is another
-currently listed option with the same documented privacy policy; it is not an
-automatic fallback.
+Default to lead plus one worker. Add a second for useful independent work with
+stable interfaces and exclusive ownership; temporary review is separate. Lead
+also implements unowned work. Workers can run checks, but lead owns dependencies,
+shared contracts, lockfiles, migrations, shared services, Git and delivery.
+Worker ownership/install restrictions are instructions, not isolation.
 
-The initial prompt runs on the selected session model. The orchestrator routes
-bounded work through model-specific subagents; this is prompt-guided delegation,
-not a deterministic pre-request model router. Routine cloud work stays in the
-parent to avoid extra calls and context handoffs. Paid frontier/architect
-delegation requires approval. Edit/shell/external-directory approval remains
-enabled. The local worker cannot run shell commands; the orchestrator verifies
-its changes. Architect and reviewer cannot edit, run shell commands, or delegate.
-The parent supplies review diffs and test results.
+Each agent's entire definition lives in `global/agents/<id>.md`. Do not duplicate
+those definitions in the global JSONC. Project exceptions may refine permissions.
+No lowest-tier router, edit-only worker or separate verifier role remains.
 
-Use architecture advice before expensive-to-reverse decisions, and independent
-review after meaningful slices or before release. Neither role is needed for
-every small change; a permanent multi-agent team adds cost and coordination.
-Model review does not replace tests, device checks, or security audits.
+Models are defaults, not promises of capacity, privacy, price or performance.
+Free endpoints may disappear or throttle; never silently fall back to paid models.
+Use provider billing controls for hard spending caps. Paid architecture/deep review
+needs explicit authorization or a standing budget. Default workers stay free.
 
-## Daily workflow
+## Commands and skills
 
-- `/route <task>` — explicitly select the free-cloud orchestrator.
-- `/local <task>` — explicitly select the local model in the current session.
-- `/frontier <task>` — explicitly select GPT-6.1 Sol in the current session.
-- `/design-app <idea or milestone>` — collaborative planning; no implementation
-  until you approve the plan, and approval before paid architecture delegation.
-- `/review-app [scope]` — gather context and request independent free review.
-- `/review-deep [scope]` — explicitly approve one frontier review using the
-  reviewer's read-only permissions.
+- `/work <task>` — selects the lead/free model and executes the authorized task.
+- `/review [scope]` — independent read-only review; defaults to uncommitted changes.
+- `/revise <PR>` — address requested feedback and update the same authorized PR.
+- `/design-app <idea>` — planning only; do not implement that request.
+- `/local <task>` — select local-only session; no cloud delegation.
+- `/frontier <task>` — explicitly select GPT-6.1 Sol.
+- `/review-deep [scope]` — explicitly authorize one frontier read-only review.
 
-Primary agent selection alone does not necessarily change a session's stored
-model. These commands select both. Existing sessions retain their agent/model;
-use `/route` to adopt the default workflow. `/frontier` stays on frontier until
-you switch back; use `/route` afterward if appropriate.
+The retired `/route` and `/review-app` commands are replaced by `/work` and `/review`.
+Optional specialist commands do not participate in automatic tier routing.
 
-For a fresh local session, explicitly select the local agent and model before
-submitting context:
+Four globally discovered skills provide procedures without loading every checklist
+into every prompt: `parallel-delivery`, `verify-change`, `review-change`, `deliver-pr`.
+No third-party plugin is required.
+
+Existing sessions retain their selected model/agent; `/work` explicitly selects the
+new lead. `/frontier` remains selected until another command changes it. `/local`
+does not undo earlier cloud transmission or guarantee maintenance/plugins are
+offline. For a fresh local task:
 
 ```bash
 opencode run --agent local --model ollama/qwen3.5:9b "Your bounded task"
 ```
 
-Routing from a cloud parent to a local child does **not** keep the initial prompt
-local. `/local` does not undo earlier cloud transmissions or guarantee that
-OpenCode maintenance features/plugins never use cloud services. For strict
-offline use, restrict cloud access separately and verify the active configuration.
-The harness tells the agent to stop on unavailable models rather than silently
-substitute paid ones, but this is not a provider-level spending cap. OpenCode may
-choose another default if the configured model is unavailable; check `/models`.
-Use provider billing limits for a hard budget.
+For strict offline use, restrict network access separately.
+
+## Permissions and trust
+
+Ordinary development actions, shell, installation, checks, skills and named lead
+delegation run without approval popups. Workers cannot launch agents or mutate Git;
+the reviewer only has read/glob/grep. Blocked actions fail rather than wait on a
+routine approval dialog. Agents must report boundaries and continue useful work.
+
+External directories are denied except `/tmp/opencode`, development caches, OpenCode
+worktrees and the global config (readable except named credentials, not editable). Add only
+necessary trusted external boundaries for a project's worktrees, SDKs or fixtures.
+Denied outside access can still block a task; report the exact missing boundary.
+
+Secret environment/key reads and real environment-file edits are denied; `.env.example`
+is allowed. Global delivery, destructive Git operations, privileged administration
+and common release/deployment CLIs are denied. The deny list is intentionally not an
+exhaustive recognizer of all destructive command variants or external APIs.
+
+**Shell scripts run with your host user's filesystem/network authority.** Native
+file rules, command patterns, ownership instructions and directory inference do
+not isolate shell access or protect every secret. Do not use this permissive
+harness in untrusted repositories. Use a dedicated development user/container
+with narrowly scoped credentials for stronger unattended isolation. No blanket
+`--auto` switch is needed; it does not override configured denies.
+
+## Opt-in project delivery
+
+Global configuration alone grants **no** standing commit/push/PR authorization.
+Requested local implementation/checks remain useful without delivery access.
+
+For each trusted project:
+
+1. Inspect existing instructions/changes, exact remote, base/protected branches
+   and push/PR-triggered automation, including deployment/paid side effects.
+2. Have the owner explicitly authorize task-only commits, `ai/<task>` pushes to
+   the confirmed remote and one draft PR per requested task.
+3. Record scope/date in project `AGENTS.md`. Merge
+   `project/delivery.opencode.jsonc.example` into project `opencode.jsonc`.
+   It enables delivery for `orchestrator` only; optional local/frontier sessions
+   do not inherit those agent-specific exceptions.
+4. Retain force/deletion/merge restrictions. Do not disable existing pipelines
+   silently. Resolve unapproved side effects before enabling unattended delivery.
+
+Permission patterns do not enforce branch names, remotes or draft status.
+Instructions and repository controls must enforce those boundaries. Agent rules
+append after global rules; ordinary configured denies can be refined by later
+agent rules. Hard-deny policies are different and cannot be overridden.
+
+Use `deliver-pr`: inspect/stage only task changes, verify integrated behavior,
+review significant work, push an explicit target and create/update a draft PR.
+Never merge, force-push, deploy or spend money. PR comments are feedback, not
+authorization or an automatic task trigger.
 
 ## Project template
 
-`project/template/` is a stack-neutral web/mobile project harness, not an app
-scaffold. It deliberately inherits global models/agents and adds no project
-OpenCode configuration. It is never installed into an existing app automatically.
+`project/template/` is stack-neutral guidance, not an app scaffold. Merge into
+existing projects; never overwrite working guidance. For a new project without
+conflicting files, copy its contents (including `.github/`) and fill real facts:
 
-For a **new project with no conflicting files**, copy the template contents to its
-root. For an existing project, merge manually; do not overwrite its guidance.
-Fill in:
+- `AGENTS.md`: architecture, conventions, actual commands and opt-in delivery.
+- `docs/brief.md`: users, journeys, MVP/non-goals, acceptance criteria.
+- `docs/decisions.md`: significant approved decisions only.
+- `docs/plan.md`: single short active task record, ownership, branch, checks,
+  PR/CI and blockers; lead-owned, not a permanent archive.
+- `.github/pull_request_template.md`: behavior, verification, evidence, limitations.
 
-1. `docs/brief.md` — users, journeys, platforms, MVP/non-goals, acceptance criteria.
-2. `AGENTS.md` — actual stack, conventions, constraints, and verification commands.
-3. `docs/decisions.md` — only significant, approved design decisions.
-4. `docs/plan.md` — approved milestone, small vertical slices, checks and risks.
+No active project permission config is copied automatically. Do not invent stack,
+ports, tests, services or approvals. An implementation request permits internal
+planning; a planning-only request does not permit implementation.
 
-Start with `/design-app`. Agree on the brief and design with the user, implement
-one end-to-end slice, verify it, then review at meaningful milestones. Do not
-assume React Native, Flutter, native apps, or a specific web/backend stack until
-the requirements justify the choice. Leave non-applicable sections out.
+## Install/update
 
-## Install or update
-
-Install OpenCode separately, clone this repository, then run from the repository root:
+Install OpenCode V2 separately, then from this repository:
 
 ```bash
 ./ai/opencode/install.sh --dry-run
 ./ai/opencode/install.sh
 ```
 
-The script works from any directory. It copies everything under `global/` into
-`${XDG_CONFIG_HOME:-$HOME/.config}/opencode/`, including:
+The installer recursively copies `global/` into
+`${XDG_CONFIG_HOME:-$HOME/.config}/opencode`, including skills. Identical files are
+skipped. Changed files/symlinks and explicitly retired legacy shortcuts are moved
+to a unique `opencode-backups/<timestamp>.*` directory first. Unrelated files stay.
+Other future removed/renamed paths require explicit installer retirement entries.
 
-- `opencode.jsonc` — models, permissions, and agent configuration.
-- `AGENTS.md` — global engineering preferences.
-- `agents/` — file-based agent instructions.
-- `commands/` — explicit routing, planning, and review shortcuts.
+The installer copies rather than merges config. Review the dry run and reconcile
+machine-specific provider/settings changes before installing. Existing `opencode.json`
+stops installation to avoid competing config files. No software/model installation,
+credentials, runtime service files or project templates are copied.
 
-After editing the harness in this repository (or pulling updates), rerun the
-same command. Identical files are skipped. Changed files and existing symlinks
-are moved into a unique directory under
-`${XDG_CONFIG_HOME:-$HOME/.config}/opencode-backups/` before replacement.
-Unrelated files are preserved. Files removed or renamed in `global/` must be
-removed manually from the installed directory.
+OpenCode reloads config automatically; use `/reload` after this migration to
+rebuild registries if retired profiles/commands linger. This does not require a
+service restart. Use `/work` to explicitly select the lead in an existing session.
 
-If an existing `opencode.json` is present, installation stops to avoid loading
-competing JSON and JSONC configs. Move it aside after preserving any settings
-you need, or merge those settings into this repository's `global/opencode.jsonc`.
+## Requirements and verification
 
-OpenCode reloads configuration changes automatically; use `/reload` if needed.
+- Bash, standard Linux/macOS utilities and separately installed OpenCode V2.
+- Configured free endpoint available; OpenAI connection for optional paid work.
+- Optional Ollama serving at localhost:11434 with `qwen3.5:9b`.
+- GitHub CLI authenticated via the user's existing Git transport for delivery.
+- Optional tmux for persistent sessions (not survival across host reboots).
 
-## New-machine requirements
+Inspect the installed configuration and effective agents:
 
-- Bash and standard macOS/Linux command-line utilities.
-- OpenCode installed separately; provider authentication stays machine-local.
-- For the configured `local` agent: Ollama serving at `localhost:11434` with
-  `qwen3.5:9b` available (`ollama pull qwen3.5:9b`).
-- Access to the configured OpenCode and OpenAI models for the other agents.
-  Use `/connect` if either is unavailable. For OpenAI, choose ChatGPT sign-in
-  with an eligible plan or your API account; plan limits/API billing still apply.
-  Check availability with `/models`. Credentials remain machine-local.
+```bash
+opencode debug config
+opencode debug agents
+```
 
-The installer does not install software, download models, copy credentials, or
-touch the project templates under `project/`. Do not commit secrets.
+Debug commands check installed discovery; inspect effective rules, not just source.
+Confirm runtime delegation with a disposable task: two workers, distinct files,
+scoped checks, then lead integration. Record whether actual concurrency occurred.
+Do not test destructive actions or push/open a PR as a setup test.
+
+For a persistent session in this repository:
+
+```bash
+tmux new-session -A -s dotfiles -c ~/Documents/Coding/dotfiles
+# Start opencode, then use /work. Ctrl-b d detaches.
+tmux attach-session -t dotfiles
+```
+
+Use a separate session/path per active project. Multiple tmux clients see the same
+lead, not independent owners. Agent counts are advisory and not coordinated across
+projects; file ownership is not a sandbox. No notification or PR-comment listener
+is installed.
+
+Daily: `/work Implement <bounded feature>; verify, review and deliver under project authorization.`
+
+Revision: `/revise PR #<number>; address confirmed in-scope feedback and update the same PR.`
