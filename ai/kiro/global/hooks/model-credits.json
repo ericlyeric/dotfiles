@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "model-credits-daily-check",
+      "description": "Once per day, report changes to Kiro model credit rates.",
+      "trigger": "SessionStart",
+      "action": {
+        "type": "command",
+        "command": "bash \"$HOME/.kiro/scripts/check-model-credits.sh\""
+      },
+      "timeout": 15,
+      "enabled": true
+    }
+  ]
+}

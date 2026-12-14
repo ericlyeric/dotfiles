@@ -1,0 +1,28 @@
+# Opt-in project delivery for the Kiro harness. NOT installed automatically.
+#
+# Workspace permissions live outside the repo, per user and per workspace:
+#   ~/.kiro/workspace-roots/<hash>/permissions.yaml
+# Kiro blocks agents from writing that directory. Create these rules one of two ways:
+#   1. When Kiro prompts for each command below, press `s` in the approval picker to
+#      choose workspace scope, then Trust the "<command> *" subcommand match.
+#   2. Paste the rules below into that file yourself.
+#
+# Only do this after confirming the exact remote, base/protected branches and any
+# push/PR-triggered CI, deployment or paid side effects, and recording the
+# authorization in the project AGENTS.md.
+#
+# These rules apply to EVERY agent in the workspace, not just the orchestrator.
+# worker-a and worker-b still cannot push or open PRs: their own deny rules win.
+# Force-push, branch deletion, mirror and `gh pr merge` stay denied by the global
+# floor (~/.kiro/settings/permissions.yaml), and no allow can override a deny.
+# Do not add `ask` rules for these commands; an `ask` beats this `allow`.
+#
+# Patterns do not enforce ai/* branch names, draft status or an allowed remote.
+# Instructions in AGENTS.md and the deliver-pr skill do that.
+rules:
+  - capability: shell
+    effect: allow
+    match:
+      - "git push *"
+      - "gh pr create *"
+      - "gh pr edit *"
