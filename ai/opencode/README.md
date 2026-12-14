@@ -138,6 +138,23 @@ for the lead only:
 {
   "$schema": "https://opencode.ai/config.json",
   "agents": {
+    "frontier": {
+      "permissions": [
+        { "action": "shell", "resource": "git push *", "effect": "allow" },
+        { "action": "shell", "resource": "gh pr create *", "effect": "allow" },
+        { "action": "shell", "resource": "gh pr edit *", "effect": "allow" },
+        { "action": "shell", "resource": "git push *--force*", "effect": "deny" },
+        { "action": "shell", "resource": "git push -f*", "effect": "deny" },
+        { "action": "shell", "resource": "git push * -f*", "effect": "deny" },
+        { "action": "shell", "resource": "git push *--delete*", "effect": "deny" },
+        { "action": "shell", "resource": "git push -d*", "effect": "deny" },
+        { "action": "shell", "resource": "git push * -d*", "effect": "deny" },
+        { "action": "shell", "resource": "git push *--mirror*", "effect": "deny" },
+        { "action": "shell", "resource": "git push * +*", "effect": "deny" },
+        { "action": "shell", "resource": "git push * :*", "effect": "deny" },
+        { "action": "shell", "resource": "gh pr merge *", "effect": "deny" }
+      ]
+    },
     "orchestrator": {
       "permissions": [
         { "action": "shell", "resource": "git push *", "effect": "allow" },
