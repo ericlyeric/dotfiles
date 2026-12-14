@@ -1,0 +1,109 @@
+# Kiro harness deny floor (user scope, ~/.kiro/settings/permissions.yaml).
+#
+# Kiro evaluates deny > ask > allow with no scope precedence, so nothing here can be
+# loosened by a project. Anything NOT listed falls back to Kiro's default (prompt).
+# That is deliberate for `git push`, `gh pr create` and `gh pr edit`: a project opts in
+# by saving a workspace-scope approval; headless runs treat the prompt as a deny.
+# Do not add `ask` rules for those commands; an `ask` beats a workspace `allow`.
+#
+# Trusted-development policy, NOT a sandbox. Shell commands run with host-user authority.
+rules:
+  # Secrets: no reads or writes; .env.example stays usable.
+  - capability: fs_read
+    effect: deny
+    match:
+      - "**/.env"
+      - "**/.env.*"
+      - "**/*.pem"
+      - "**/*.key"
+      - "**/*.jks"
+    exclude:
+      - "**/.env.example"
+  - capability: fs_write
+    effect: deny
+    match:
+      - "**/.env"
+      - "**/.env.*"
+    exclude:
+      - "**/.env.example"
+
+  - capability: shell
+    effect: deny
+    match:
+      - "sudo *"
+      - "npm publish*"
+      - "pnpm publish*"
+      - "vercel *"
+      - "eas *"
+      - "wrangler *"
+      - "terraform *"
+
+  # Git: only the commands below are not blanket-denied. Use the shell's working
+  # directory instead of `git -C`; alternate prefixes are denied by design.
+  # `git push *` is excluded here so a project can opt in; the destructive push
+  # forms are denied separately below.
+  - capability: shell
+    effect: deny
+    match: ["git *"]
+    exclude:
+      - "git status"
+      - "git status *"
+      - "git diff"
+      - "git diff *"
+      - "git log"
+      - "git log *"
+      - "git show *"
+      - "git ls-files"
+      - "git ls-files *"
+      - "git rev-parse *"
+      - "git branch"
+      - "git branch --list*"
+      - "git branch --show-current"
+      - "git remote -v"
+      - "git remote get-url *"
+      - "git remote show *"
+      - "git fetch"
+      - "git fetch *"
+      - "git clone *"
+      - "git init"
+      - "git init *"
+      - "git add *"
+      - "git commit *"
+      - "git checkout -b *"
+      - "git switch -c *"
+      - "git worktree add *"
+      - "git worktree list"
+      - "git worktree list *"
+      - "git push *"
+  - capability: shell
+    effect: deny
+    match:
+      - "git push *--force*"
+      - "git push -f*"
+      - "git push * -f*"
+      - "git push *--delete*"
+      - "git push -d*"
+      - "git push * -d*"
+      - "git push *--mirror*"
+      - "git push * +*"
+      - "git push * :*"
+
+  # GitHub CLI: read-only plus PR create/edit (prompt by default, opt-in per project).
+  # `gh pr merge` and every other form, including -R/--repo, stay denied.
+  - capability: shell
+    effect: deny
+    match: ["gh *"]
+    exclude:
+      - "gh auth status"
+      - "gh auth status *"
+      - "gh repo view *"
+      - "gh pr list"
+      - "gh pr list *"
+      - "gh pr view *"
+      - "gh pr diff *"
+      - "gh pr checks *"
+      - "gh run list"
+      - "gh run list *"
+      - "gh run view *"
+      - "gh pr create *"
+      - "gh pr edit *"

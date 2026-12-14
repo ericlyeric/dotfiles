@@ -1,58 +1,139 @@
-# Kiro Dotfiles
+# Kiro autonomous development harness
 
-Personal, reusable Kiro configuration for macOS and Ubuntu.
+Global Kiro CLI V3 configuration for trusted personal development on macOS/Linux.
+One authorized task → lead and useful independent workers → integrated checks →
+independent review → one draft PR where explicitly authorized. Human owns merge and
+deployment.
 
-## Contents
+## Agents and models
 
-```text
-global/
-├── steering/   # Global engineering principles and preferences
-└── skills/     # Reusable engineering workflows
-install.sh      # Installs configuration into ~/.kiro/
-```
+Credit rates are what `kiro-cli chat --list-models` reported on 2026-12-14 and can change.
 
-## Installation
+| Agent | Model | Credits | Responsibility |
+| --- | --- | --- | --- |
+| `orchestrator` | `claude-sonnet-5.5` | 1.3x | Lead: implementation, integration, verification, authorized Git/PR delivery |
+| `worker-a`, `worker-b` | `claude-haiku-5.5` | 0.06x | Bounded implementation and scoped checks; no delegation, no Git mutation, no `gh` |
+| `reviewer` | `gpt-5.6-luna` | 0.6x | Independent read-only review; no shell. Different model family from the lead |
+| `reviewer-deep` | `claude-opus-5.5` | 2.0x | Same brief as `reviewer`, stronger model. Only via `/review-deep` |
+| `architect` | `claude-opus-5.5` | 2.0x | Optional read-only design advice |
+| `frontier` | `claude-opus-5.5` | 2.0x | Optional explicitly selected direct session; no delegation |
 
-Clone the repository:
+Models are defaults, not promises of capacity or price. Kiro pins a model per agent file,
+not per invocation, which is why `reviewer-deep` is a separate agent. Keep its body in sync
+with `reviewer.md`. Starting `architect` or `reviewer-deep` prompts for approval because
+the orchestrator's `subagent` allow rule lists only `worker-a`, `worker-b` and `reviewer`.
+A headless run treats that prompt as a deny.
+
+Default to lead plus one worker; add a second for independent work with stable interfaces
+and exclusive ownership. Workers run a small model, so briefs must be narrow and
+self-contained. Kiro plans the whole sub-agent task graph before any sub-agent starts.
+
+## Prompts and skills
+
+Select the agent yourself (`kiro-cli chat --agent orchestrator`, or `/agent swap`);
+prompts cannot choose an agent or model.
+
+- `/work <task>`: run an authorized task end to end.
+- `/review [scope]`: independent read-only review; defaults to uncommitted changes.
+- `/review-deep [scope]`: explicitly approve one `reviewer-deep` review.
+- `/revise <PR>`: address requested feedback and update the same authorized PR.
+- `/design-app <idea>`: planning only.
+
+Four skills carry procedures without loading them into every prompt: `parallel-delivery`,
+`verify-change`, `review-change`, `deliver-pr`.
+
+Steering is a single `AGENTS.md`: engineering principles plus autonomous execution,
+boundaries and completion. Procedures live in the skills, not in steering or agent prompts.
+
+## Permissions and trust
+
+Kiro evaluates `deny > ask > allow` with no scope precedence, so a project cannot loosen
+a global deny. This differs from opencode and shapes the design:
+
+- `global/settings/permissions.yaml` is the user-scope **deny floor**: secret-file reads
+  and `.env` writes, `sudo`, publish/deploy CLIs, every git command not on a short
+  allowlist, force/delete/mirror pushes, and every `gh` command except read-only ones
+  plus `pr create` and `pr edit`. `gh pr merge` stays denied.
+- `git push`, `gh pr create` and `gh pr edit` are deliberately not denied. They prompt by
+  default, and the orchestrator and frontier allow rules exclude them. A project opts in
+  with a workspace-scope approval (`project/delivery.permissions.yaml.example`).
+  Do not add `ask` rules for them: an `ask` beats a workspace `allow`.
+- `orchestrator` and `frontier` allow workspace reads/writes (`./**`), all shell (minus
+  the delivery commands above), web, skills and context. A sub-agent's `allow` rules only
+  count if the parent session also allows them, so these allows live on the lead.
+- Workers carry only denies (`git *` except read-only forms, `gh *`). The reviewer and
+  architect have no shell or write tool at all (`tools: [read]` / `[read, web]`).
+- Paths outside the workspace prompt. In Kiro CLI 3.10.2 agent-level allow rules for
+  absolute and `~` paths had no effect in a headless run, and a path rule that mixed workspace and
+  absolute/`~` patterns was ignored entirely, so keep path patterns homogeneous per rule.
+  Temp files for PR bodies go through shell (`gh --body-file -`), not `fs_write`.
+- Write access to `.git/**` and to `.kiro/agents` and `.kiro/hooks` still asks regardless.
+
+**Shell commands run with your host user's authority.** Rules and ownership instructions
+are not isolation. Do not use this permissive harness in untrusted repositories; Kiro asks
+you to trust a workspace before loading its agents and hooks. For unattended use, run in a
+dedicated user or container with narrowly scoped credentials. Read denies do not stop
+`cat .env` through the shell.
+
+## Opt-in project delivery
+
+Global config grants no standing commit/push/PR authorization. Local implementation and
+checks work without it. For each trusted project:
+
+1. Inspect existing instructions/changes, the exact remote, base/protected branches and
+   push/PR-triggered automation, including deployment and paid side effects.
+2. Have the owner authorize task-only commits, `ai/<task>` pushes to the confirmed remote
+   and one draft PR per task. Record scope and date in the project `AGENTS.md`.
+3. Save workspace-scope approvals for `git push *`, `gh pr create *`, `gh pr edit *`:
+   press `s` in Kiro's approval picker to choose workspace scope, or paste the rules from
+   `project/delivery.permissions.yaml.example` into
+   `~/.kiro/workspace-roots/<hash>/permissions.yaml`. These rules apply to every agent in
+   the workspace; workers stay blocked by their own denies.
+
+Permission patterns do not enforce branch names, remotes or draft status. Instructions
+and repository controls do. PR comments are feedback, not authorization.
+
+## Daily model credit check
+
+`global/hooks/model-credits.json` runs `scripts/check-model-credits.sh` on `SessionStart`.
+The first session of each day it compares `kiro-cli chat --list-models --format json`
+with a snapshot in `~/.local/state/kiro/` and reports changed credit rates, added or
+removed models, a changed default model, and any installed agent that pins a model Kiro
+no longer lists. Output goes into the agent's context with an instruction to tell you
+first, so you see it as the agent's opening message. No change prints nothing. A failed
+check is reported and retried next session. The first run only saves a baseline.
+History: `~/.local/state/kiro/model-credits.log`. The rate is what the CLI reports; it
+may not match billing on every plan.
+
+## Project template
+
+`project/template/` is stack-neutral guidance, not an app scaffold. Merge into existing
+projects; never overwrite working guidance. For a new project, copy its contents
+(including `.github/`) and fill in real facts: `AGENTS.md`, `docs/brief.md`,
+`docs/decisions.md`, `docs/plan.md`, `.github/pull_request_template.md`.
+
+## Install/update
 
 ```bash
-git clone git@github.com:ericlyeric/dotfiles.git
-cd dotfiles/ai/kiro
+./ai/kiro/install.sh --dry-run
+./ai/kiro/install.sh
 ```
 
-Run the installation script:
+Copies `global/` into `${KIRO_HOME:-$HOME/.kiro}`. Identical files are skipped; changed
+files are moved to `~/.kiro-backups/<timestamp>.*` first; unrelated files stay.
+`settings/permissions.yaml` is created only when missing and never overwritten, because
+Kiro saves your approvals in it. If it exists, the installer warns and you merge the
+floor by hand. The orchestrator's `shell *` allow depends on that floor.
 
-```bash
-chmod +x install.sh
-./install.sh
-```
+No software, credentials or project files are installed. Requires Bash, `jq` and
+`kiro-cli` 3.x (agents are Markdown, which needs the V3 engine).
 
-The script copies global steering and skills into:
+## Verify after installing
 
-- `~/.kiro/steering/`
-- `~/.kiro/skills/`
-
-Existing files with matching names are overwritten. Unrelated files are preserved.
-
-## Updating
-
-Pull the latest changes and rerun the installer:
-
-```bash
-git pull
-./install.sh
-```
-
-## Adding Configuration
-
-- Add global steering files to `global/steering/`.
-- Add skills under `global/skills/<skill-name>/SKILL.md`.
-
-Run `./install.sh` to apply changes.
-
-## Notes
-
-- Compatible with macOS and Ubuntu.
-- Requires Git and Bash.
-- No additional dependencies required.
-- Do not commit secrets, credentials, or tokens.
+- `/config` in a V3 session shows the agents, skills, steering and hooks that loaded.
+- Start a session in the orchestrator and confirm `/tools` lists `subagent/*` entries.
+- Hook delivery has been tested only from a workspace hook file. After installing,
+  delete `~/.local/state/kiro/model-credits.last-check` and start a session to confirm
+  the global hook runs.
+- Run a disposable task: two workers, distinct files, scoped checks, then lead
+  integration. Do not test destructive actions or push/open a PR as a setup test.
