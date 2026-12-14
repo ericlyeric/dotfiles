@@ -8,7 +8,7 @@ Status: Not started — record the requested task and its authorized scope.
 - Non-goals:
 - User approval / date:
 - Authorization for external delivery and effects (or local-only):
-- Confirmed remote, base branch/commit and ai/<task> branch:
+- Confirmed remote, base branch/commit and <task> branch:
 
 ## Design
 - Relevant approved decisions from `docs/decisions.md`:

@@ -68,7 +68,7 @@ Before adopting it, confirm:
 - Push/PR-triggered CI, deployment and paid-resource effects: TODO.
 
 After the owner explicitly adopts a policy for the confirmed remote, record its
-scope and date here. Suggested scope: the lead may create ai/<task> branches,
+scope and date here. Suggested scope: the lead may create <task> branches,
 commit task-only changes, push those branches and create/update one draft PR per
 requested task without repeated approval. Never merge, force-push, delete remote
 branches, release, change repo settings, deploy or spend money.

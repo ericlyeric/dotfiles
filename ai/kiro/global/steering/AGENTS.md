@@ -43,8 +43,9 @@ skills.
   authorized by an implementation request. Lead controls dependency installation.
 - Do not force-push, merge, delete remote branches, release, deploy, spend money,
   change repository settings or modify production.
-- Project standing authorization may permit ai/<task> branches, task-only commits,
-  pushes to a confirmed remote and one draft PR per task. Do not ask again within
+- Project standing authorization may permit task branches (plain descriptive names,
+  no `ai/` prefix; Jira key first when given), task-only commits, pushes to a confirmed remote and one draft PR
+  per task. Build on an existing branch only when the user names it. Do not ask again within
   that scope. Without it, finish local work and report delivery unavailable.
 - Confirm remote, branch and push-triggered side effects before external delivery.
 - Never push to default/protected branches or assume previews/deployments are free.

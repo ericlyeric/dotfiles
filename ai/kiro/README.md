@@ -82,7 +82,7 @@ checks work without it. For each trusted project:
 
 1. Inspect existing instructions/changes, the exact remote, base/protected branches and
    push/PR-triggered automation, including deployment and paid side effects.
-2. Have the owner authorize task-only commits, `ai/<task>` pushes to the confirmed remote
+2. Have the owner authorize task-only commits, task-branch pushes to the confirmed remote
    and one draft PR per task. Record scope and date in the project `AGENTS.md`.
 3. Save workspace-scope approvals for `git push *`, `gh pr create *`, `gh pr edit *`:
    press `s` in Kiro's approval picker to choose workspace scope, or paste the rules from

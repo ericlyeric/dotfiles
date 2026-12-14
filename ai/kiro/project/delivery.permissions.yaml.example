@@ -17,7 +17,7 @@
 # floor (~/.kiro/settings/permissions.yaml), and no allow can override a deny.
 # Do not add `ask` rules for these commands; an `ask` beats this `allow`.
 #
-# Patterns do not enforce ai/* branch names, draft status or an allowed remote.
+# Patterns do not enforce task branch names, draft status or an allowed remote.
 # Instructions in AGENTS.md and the deliver-pr skill do that.
 rules:
   - capability: shell
