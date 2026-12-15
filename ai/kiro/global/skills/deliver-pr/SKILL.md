@@ -3,11 +3,14 @@ name: deliver-pr
 description: Deliver verified work as one focused draft GitHub PR under explicit project or task authorization.
 ---
 
-1. Read delivery authorization; confirm exact remote, base branch, task branch and
-   branch-triggered CI/deployment side effects. Authorization must cover task-only
-   commits, task-branch pushes and draft PRs. Without it, or with unapproved
-   effects, finish local work and report the boundary. Do not attempt a denied
-   operation.
+1. Read the project AGENTS.md "Delivery authorization" section. It must say
+   `Adopted <date>` (or the user must authorize this task); "NOT ADOPTED" means no.
+   Remote defaults to `origin` (from `git remote -v`) and base to `main` unless the
+   section says otherwise. Stop and ask if there is no single GitHub `origin`. Inspect
+   workflows, branch rules and hosting integrations for push/PR side effects; stop if
+   one deploys or spends money. Authorization must cover task-only commits, task-branch
+   pushes and draft PRs. Without it, finish local work and report the boundary. Do not
+   attempt a denied operation.
 2. Inspect existing changes. Choose the task branch:
    - Default: create a new branch named for the task (short kebab-case, no `ai/`
      or other tool prefix) from the confirmed base branch, or use an isolated

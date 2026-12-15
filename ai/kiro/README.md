@@ -77,21 +77,24 @@ dedicated user or container with narrowly scoped credentials. Read denies do not
 
 ## Opt-in project delivery
 
-Global config grants no standing commit/push/PR authorization. Local implementation and
-checks work without it. For each trusted project:
+Global config grants no standing commit/push/PR authorization. Local work and checks
+need none. To enable branch pushes and creating/editing PRs in a project:
 
-1. Inspect existing instructions/changes, the exact remote, base/protected branches and
-   push/PR-triggered automation, including deployment and paid side effects.
-2. Have the owner authorize task-only commits, task-branch pushes to the confirmed remote
-   and one draft PR per task. Record scope and date in the project `AGENTS.md`.
-3. Save workspace-scope approvals for `git push *`, `gh pr create *`, `gh pr edit *`:
-   press `s` in Kiro's approval picker to choose workspace scope, or paste the rules from
-   `project/delivery.permissions.yaml.example` into
-   `~/.kiro/workspace-roots/<hash>/permissions.yaml`. These rules apply to every agent in
-   the workspace; workers stay blocked by their own denies.
+1. Check any push/PR-triggered CI or deploys in the repo.
+2. Copy the "Delivery authorization" section from `project/template/AGENTS.md` into the
+   project `AGENTS.md` and change `NOT ADOPTED` to `Adopted <date>`. Remote defaults to
+   `origin` and base to `main`. The `deliver-pr` skill reads it; permission rules cannot
+   enforce branch names, remotes or draft status.
+3. Add the delivery file: copy `project/delivery.permissions.yaml.example` to
+   `~/.kiro/workspace-roots/<hash>/permissions.yaml` (the `<hash>` directory is per
+   workspace; agents cannot write there). Alternatively press `s` in Kiro's approval
+   picker for `git push`, `gh pr create` and `gh pr edit` and trust each at workspace
+   scope. Either way it allows `git push *`, `gh pr create *` and `gh pr edit *`.
 
-Permission patterns do not enforce branch names, remotes or draft status. Instructions
-and repository controls do. PR comments are feedback, not authorization.
+Force/delete/mirror pushes and `gh pr merge` stay denied by the global floor, and workers
+and the reviewer cannot deliver. Unattended runs need step 3 done first. Do not add `ask`
+rules for these commands; an `ask` beats a workspace `allow`. To revoke, remove the rules.
+PR comments are feedback, not authorization.
 
 ## Daily model credit check
 

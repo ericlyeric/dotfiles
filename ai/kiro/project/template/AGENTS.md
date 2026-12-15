@@ -58,23 +58,19 @@ access and mobile/desktop layouts; for mobile, check relevant iOS/Android behavi
 permissions, network loss, navigation/back, and safe areas. Report untested device
 or simulator behavior explicitly. Finish with changed files, checks, and risks.
 
-## Delivery authorization (opt-in; inactive until adopted)
+## Delivery authorization
 
-No standing delivery authorization is granted by copying this template.
-Before adopting it, confirm:
+Status: NOT ADOPTED <!-- change to: Adopted YYYY-MM-DD -->
 
-- Repository remote: TODO (exact owner/repository and remote).
-- Base/protected branches: TODO.
-- Push/PR-triggered CI, deployment and paid-resource effects: TODO.
+- Remote: the repo's `origin` (from `git remote -v`); if there is no single GitHub `origin`, stop and ask
+- Base branch: `main`
+- Push/PR side effects: whatever the repo defines (workflows, branch rules, hosting
+  integrations). Check them before the first push; stop if one deploys or spends money.
 
-After the owner explicitly adopts a policy for the confirmed remote, record its
-scope and date here. Suggested scope: the lead may create <task> branches,
-commit task-only changes, push those branches and create/update one draft PR per
-requested task without repeated approval. Never merge, force-push, delete remote
-branches, release, change repo settings, deploy or spend money.
+Once adopted, the lead may create task branches, commit task-only changes, push them,
+and create or update one draft PR per task. Never merge, force-push, delete remote
+branches, deploy or spend money. Use `deliver-pr`.
 
-Use `deliver-pr`; read relevant review comments when asked and update the same PR.
-Enable delivery commands only after checking automation side effects: when Kiro
-prompts for `git push *`, `gh pr create *` or `gh pr edit *`, trust each at
-workspace scope (see `ai/kiro/project/delivery.permissions.yaml.example`). Saved
-approvals enable commands; they do not enforce branch names or grant user authorization.
+Also required, outside the repo: allow `git push *`, `gh pr create *` and
+`gh pr edit *` for this workspace (press `s` at Kiro's prompt, or see
+`ai/kiro/project/delivery.permissions.yaml.example`).

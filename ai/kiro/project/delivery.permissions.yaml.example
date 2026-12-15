@@ -7,9 +7,8 @@
 #      choose workspace scope, then Trust the "<command> *" subcommand match.
 #   2. Paste the rules below into that file yourself.
 #
-# Only do this after confirming the exact remote, base/protected branches and any
-# push/PR-triggered CI, deployment or paid side effects, and recording the
-# authorization in the project AGENTS.md.
+# Only do this after checking the repo's push/PR-triggered CI, deployment or paid side
+# effects, and marking "Delivery authorization" as Adopted in the project AGENTS.md.
 #
 # These rules apply to EVERY agent in the workspace, not just the orchestrator.
 # worker-a and worker-b still cannot push or open PRs: their own deny rules win.
