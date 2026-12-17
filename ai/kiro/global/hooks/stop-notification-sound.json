@@ -5,7 +5,7 @@
     "trigger": "Stop",
     "action": {
       "type": "command",
-      "command": "afplay /System/Library/Sounds/Submarine.aiff -v 5"
+      "command": "afplay /System/Library/Sounds/Funk.aiff -v 5"
     }
   }]
 }

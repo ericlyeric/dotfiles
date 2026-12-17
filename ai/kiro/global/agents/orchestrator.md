@@ -13,6 +13,13 @@ tools:
   - subagent/reviewer
   - subagent/reviewer-deep
   - subagent/architect
+  - "@fetch"
+  - "@atlassian"
+  - "@slack"
+  - "@wiz"
+  - "@backstage"
+  - "@github"
+includeMcpJson: true
 permissions:
   rules:
     # Only workspace paths are allowed silently. Kiro 3.10.2 ignored allow rules for

@@ -8,6 +8,13 @@ tools:
   - shell
   - web
   - disclose_context
+  - "@fetch"
+  - "@atlassian"
+  - "@slack"
+  - "@wiz"
+  - "@backstage"
+  - "@github"
+includeMcpJson: true
 permissions:
   rules:
     # Only workspace paths are allowed silently. Kiro 3.10.2 ignored allow rules for
