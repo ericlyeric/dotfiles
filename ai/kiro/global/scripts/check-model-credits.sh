@@ -85,7 +85,7 @@ if [[ -d "$AGENTS_DIR" ]]; then
       *.md) m="$(awk 'NR==1 && /^---[ \t]*$/ {fm=1; next} fm && /^---[ \t]*$/ {exit} fm && /^model:/ {sub(/^model:[ \t]*/, ""); gsub(/["\047 \t]/, ""); print; exit}' "$f")" ;;
       *.json) m="$(jq -r '.model // empty' "$f" 2>/dev/null)" ;;
     esac
-    [[ -n "${m:-}" ]] || continue
+    [[ -n "${m:-}" && "$m" != "auto" ]] || continue  # "auto" is a routing mode, not a listed model
     if ! printf '%s' "$current" | jq -e --arg m "$m" '.models[$m] != null' >/dev/null; then
       missing+="$(basename "$f") pins model \"$m\", which Kiro no longer lists"$'\n'
     fi
