@@ -21,3 +21,6 @@
 .env
 .env.*
 !.env.example
+
+# Personal MCP servers (employer-specific); see ai/kiro/mcp.json.example
+ai/kiro/global/settings/mcp.json

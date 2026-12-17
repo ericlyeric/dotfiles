@@ -10,6 +10,8 @@ BACKUP_DIR=""
 DRY_RUN=false
 # Created only when absent: Kiro itself writes approvals into this file.
 USER_PERMISSIONS="settings/permissions.yaml"
+# Personal, untracked file (see mcp.json.example). Created only when absent.
+USER_MCP="settings/mcp.json"
 
 usage() {
   cat <<'EOF'
@@ -17,7 +19,7 @@ Usage: install.sh [--dry-run] [--help]
 
 Copy global/ into ${KIRO_HOME:-$HOME/.kiro}.
 Changed files are backed up to <kiro dir>-backups/ first; unrelated files are left alone.
-settings/permissions.yaml is created only if missing and never overwritten.
+settings/permissions.yaml and settings/mcp.json are created only if missing and never overwritten.
 EOF
 }
 
@@ -83,6 +85,11 @@ while IFS= read -r -d '' source; do
 
   if [[ "$relative" == "$USER_PERMISSIONS" && ( -e "$target" || -L "$target" ) ]]; then
     PERMISSIONS_NOTE="$target"
+    printf 'Kept existing: %s (not overwritten)\n' "$relative"
+    continue
+  fi
+
+  if [[ "$relative" == "$USER_MCP" && ( -e "$target" || -L "$target" ) ]]; then
     printf 'Kept existing: %s (not overwritten)\n' "$relative"
     continue
   fi

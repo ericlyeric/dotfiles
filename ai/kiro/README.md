@@ -140,3 +140,10 @@ No software, credentials or project files are installed. Requires Bash, `jq` and
   the global hook runs.
 - Run a disposable task: two workers, distinct files, scoped checks, then lead
   integration. Do not test destructive actions or push/open a PR as a setup test.
+
+## MCP servers
+
+`global/settings/mcp.json` is personal and gitignored because it names employer-internal
+endpoints. Copy `mcp.json.example` to `global/settings/mcp.json` and edit it. `install.sh`
+installs it only when `~/.kiro/settings/mcp.json` is missing and never overwrites it.
+Tokens are referenced as `${ENV_VAR}`; keep values out of the file.

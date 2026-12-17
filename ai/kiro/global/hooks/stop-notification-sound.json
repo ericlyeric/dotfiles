@@ -1,0 +1,11 @@
+{
+  "version": "v1",
+  "hooks": [{
+    "name": "Stop Notification Sound",
+    "trigger": "Stop",
+    "action": {
+      "type": "command",
+      "command": "afplay /System/Library/Sounds/Submarine.aiff -v 5"
+    }
+  }]
+}
