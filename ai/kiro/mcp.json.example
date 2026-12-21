@@ -9,7 +9,12 @@
       "url": "https://api.githubcopilot.com/mcp/",
       "headers": {
         "Authorization": "Bearer ${GITHUB_MCP_PAT}"
-      }
+      },
+      "disabled": false,
+      "autoApprove": [
+        "search_repositories",
+        "get_file_contents"
+      ]      
     },
     "internal-example": {
       "url": "https://mcp.example.internal/mcp",
