@@ -5,9 +5,11 @@ description: Coordinate substantial implementation with independent workers, exc
 
 1. Inspect the request, project guidance and existing changes. Establish acceptance
    criteria, shared contracts, authorization and actual dependencies.
-2. Keep small/inseparable work with the lead. Otherwise split useful independent
-   work. Default to lead plus worker-a; add worker-b when another task is ready.
-   Do not delegate merely to occupy slots.
+2. Default to one implementation agent. Keep tightly coupled work with the lead
+   even when substantial. Delegate only when independent work with stable
+   interfaces and exclusive ownership is likely to outweigh briefing, coordination
+   and integration cost. Start with one worker; add another only when justified.
+   Do not delegate merely to occupy slots or expand paid usage without authorization.
 3. Each brief includes context, objective, non-goals, allowed/forbidden paths,
    interfaces, prerequisites, acceptance criteria, checks and expected report.
 4. Stabilize shared interfaces before dependent work. Lead owns shared contracts,

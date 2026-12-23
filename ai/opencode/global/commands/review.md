@@ -1,7 +1,6 @@
 ---
 description: Independently review a stable diff without editing.
 agent: orchestrator
-model: opencode/deepseek-v4.1-flash-free
 ---
 
 Review $ARGUMENTS (default: current uncommitted changes). Gather the actual diff,

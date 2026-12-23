@@ -17,7 +17,8 @@ as unresolved, not requirements to invent.
 - Do not require architecture/review delegation for every small change.
 - Record significant approved decisions in `docs/decisions.md` and substantial
   active work in `docs/plan.md`. Never treat a proposal as an approved decision.
-- Default to lead plus one worker; add a second for genuinely independent work.
+- Default to one implementation agent; delegate only when independent work with
+  stable interfaces outweighs briefing, coordination and integration cost.
   Lead owns shared interfaces, dependencies/lockfiles, migrations, services, Git,
   delivery and the task record. Assign exclusive file ownership.
 - Workers run scoped checks; lead verifies the integrated result. Coordinate ports,
@@ -46,6 +47,19 @@ as unresolved, not requirements to invent.
 - Enforce authorization server-side where a backend exists.
 - Ask before new paid services, destructive migrations, or production changes.
 
+## Safe-to-use contract
+
+Fill only relevant fields with project facts; unresolved fields are not permission
+to invent requirements. Keep this short for personal/family projects.
+
+- Critical user journeys (two or three) and observable acceptance criteria: TODO.
+- Data that must never be lost or exposed, and access boundaries: TODO.
+- Important failure scenario and expected recovery behavior: TODO.
+- Backup location/policy, restore steps and last restore verification: TODO or N/A.
+- Known-good version/configuration and rollback steps: TODO.
+- Changes requiring explicit approval (including production/data/hardware effects):
+  TODO; existing global restrictions still apply.
+
 ## Verification
 
 - Install: TODO.
@@ -61,6 +75,8 @@ Verify acceptance criteria and important failure paths. For web, check keyboard
 access and mobile/desktop layouts; for mobile, check relevant iOS/Android behavior,
 permissions, network loss, navigation/back, and safe areas. Report untested device
 or simulator behavior explicitly. Finish with changed files, checks, and risks.
+Use verify-change for recovery checks and controlled physical-output comparisons
+when relevant; report untested acceptance or recovery steps explicitly.
 
 ## Delivery authorization (opt-in; inactive until adopted)
 

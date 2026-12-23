@@ -28,6 +28,7 @@ For each small, end-to-end slice:
 ## Verification and review
 - Checks actually run and results:
 - Manual web / device / simulator checks:
+- User/physical acceptance and recovery evidence, or observations still needed:
 - Reviewer findings and resolution (when warranted):
 - Known gaps and remaining risks:
 - PR URL and CI status (passed / failed / pending / unavailable):

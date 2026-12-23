@@ -1,7 +1,6 @@
 ---
 description: Explicitly approve a GPT-6.1 Sol independent review.
 agent: orchestrator
-model: opencode/deepseek-v4.1-flash-free
 ---
 
 I approve one GPT-6.1 Sol review of $ARGUMENTS (default: current uncommitted changes).

@@ -1,7 +1,6 @@
 ---
 description: Collaboratively plan an app or milestone without implementing.
 agent: orchestrator
-model: opencode/deepseek-v4.1-flash-free
 ---
 
 Read AGENTS.md and docs/brief.md if present. Collaboratively plan this app or

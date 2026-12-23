@@ -1,7 +1,6 @@
 ---
 description: Address requested PR feedback and update the same authorized task PR.
 agent: orchestrator
-model: opencode/deepseek-v4.1-flash-free
 ---
 
 Read feedback on $ARGUMENTS. Address confirmed issues within the existing task,

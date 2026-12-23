@@ -8,6 +8,8 @@ CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 TARGET_DIR="$CONFIG_HOME/opencode"
 BACKUP_DIR=""
 DRY_RUN=false
+# Retire the former globally discovered mentoring skill: mentoring is opt-in now.
+RETIRED_FILES=(commands/route.md commands/review-app.md skills/engineering-mentor/SKILL.md)
 
 usage() {
   cat <<'EOF'
@@ -51,7 +53,7 @@ check_parent_directories() {
   done
 }
 
-for relative in commands/route.md commands/review-app.md; do
+for relative in "${RETIRED_FILES[@]}"; do
   check_parent_directories "$TARGET_DIR/$relative"
 done
 while IFS= read -r -d '' source; do
@@ -73,7 +75,7 @@ backup_target() {
 
 # Explicit retired paths only: never prune arbitrary user-defined agents/commands.
 # Inline local/frontier/verifier definitions disappear with the replaced config.
-for relative in commands/route.md commands/review-app.md; do
+for relative in "${RETIRED_FILES[@]}"; do
   target="$TARGET_DIR/$relative"
   if [[ ! -e "$target" && ! -L "$target" ]]; then
     continue
