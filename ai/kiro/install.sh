@@ -8,6 +8,7 @@ TARGET_DIR="${KIRO_HOME:-$HOME/.kiro}"
 BACKUP_ROOT="$(dirname "$TARGET_DIR")/$(basename "$TARGET_DIR")-backups"
 BACKUP_DIR=""
 DRY_RUN=false
+WITH_MENTOR=false
 # Created only when absent: Kiro itself writes approvals into this file.
 USER_PERMISSIONS="settings/permissions.yaml"
 # Personal, untracked file (see mcp.json.example). Created only when absent.
@@ -15,17 +16,19 @@ USER_MCP="settings/mcp.json"
 
 usage() {
   cat <<'EOF'
-Usage: install.sh [--dry-run] [--help]
+Usage: install.sh [--dry-run] [--with-mentor] [--help]
 
 Copy global/ into ${KIRO_HOME:-$HOME/.kiro}.
 Changed files are backed up to <kiro dir>-backups/ first; unrelated files are left alone.
 settings/permissions.yaml and settings/mcp.json are created only if missing and never overwritten.
+The opt-in mentor is refreshed only if already on. --with-mentor turns it on (see mentor/mentor.sh).
 EOF
 }
 
 for arg in "$@"; do
   case "$arg" in
     --dry-run) DRY_RUN=true ;;
+    --with-mentor) WITH_MENTOR=true ;;
     --help|-h) usage; exit 0 ;;
     *) printf 'Unknown argument: %s\n' "$arg" >&2; usage >&2; exit 1 ;;
   esac
@@ -121,6 +124,17 @@ to block sudo, publish/deploy CLIs, destructive git and gh pr merge. Merge the r
 from $SOURCE_DIR/$USER_PERMISSIONS into it manually:
   diff "$PERMISSIONS_NOTE" "$SOURCE_DIR/$USER_PERMISSIONS"
 EOF
+fi
+
+# The mentor is opt-in: never enable it implicitly, but keep an enabled one current.
+MENTOR_SH="$SCRIPT_DIR/mentor/mentor.sh"
+MENTOR_STATE="$(KIRO_HOME="$TARGET_DIR" "$MENTOR_SH" status)"
+if [[ "$WITH_MENTOR" == true || "$MENTOR_STATE" == Mentor\ ON* ]]; then
+  if [[ "$DRY_RUN" == true ]]; then
+    printf 'Would enable/refresh mentor\n'
+  else
+    KIRO_HOME="$TARGET_DIR" "$MENTOR_SH" on
+  fi
 fi
 
 if [[ "$DRY_RUN" == true ]]; then

@@ -108,6 +108,54 @@ check is reported and retried next session. The first run only saves a baseline.
 History: `~/.local/state/kiro/model-credits.log`. The rate is what the CLI reports; it
 may not match billing on every plan.
 
+## Staff engineer mentor (opt-in, toggleable)
+
+Port of the opencode mentor. It develops your independent judgment rather than shipping
+work: Observe, Challenge, Teach (default), Practice, Review and Reflect modes. It lives in
+`mentor/`, outside `global/`, so `install.sh` never installs it and never re-enables it.
+
+Turn it on once (the agent stays installed until you turn it off). `./ai/kiro/install.sh
+--with-mentor` installs the harness and enables it; a plain `install.sh` never enables it but
+refreshes it if already on. Or toggle on its own:
+
+```bash
+mentor on | off | status         # zsh function from zsh/mentor.zsh; or ./ai/kiro/mentor/mentor.sh
+```
+
+Three ways to call it:
+
+1. **Inside a running session (the "what just happened?" case).** Type
+   `/agent swap mentor`, ask your question, and type `/agent swap orchestrator` to close.
+   The mentor is told to treat any visible earlier messages as evidence and to say so if it
+   sees none. UNVERIFIED: whether Kiro keeps the conversation across a swap. Test it once
+   by asking the mentor to name the last file you worked on. If it can't, use option 2 or
+   paste the diff and check output.
+2. **Re-open a finished session as the mentor.** `mentor --resume Review what just
+   happened` continues the latest session in this directory under the mentor agent.
+   `mentor --resume-picker` lets you choose an older one. Also unverified for history.
+3. **Fresh session.** `mentor Challenge Is this design right?` or just `mentor`.
+
+The first word of your message is the mode (Observe, Challenge, Teach, Practice, Review,
+Reflect). Plain `kiro-cli` still starts the orchestrator. There is no `/mentor` prompt: a
+prompt cannot select an agent and would run under the orchestrator's shell and write
+access. The orchestrator never calls the mentor, and it is not a review gate.
+While off, the agent is absent from Kiro's discovery and `mentor <text>` refuses to start.
+To close, tell the mentor you're done: it gives at most two takeaways and offers to save a
+record only if you want one.
+
+- Tools: `read`, `web`, and `write` limited by a deny rule to three records. No shell, no
+  sub-agents, no project edits. Secret-file reads are denied. Kiro prompts for writes
+  outside the workspace, so each save is confirmed.
+- Records (only when you ask to save): `~/.local/share/kiro/mentor/{skill-profile,
+  learning-journal,decision-journal}.md`. Append-only, sanitized. For work use, they should
+  hold project aliases and your reasoning, not employer or customer details.
+- Model: `claude-sonnet-5.5` (same rate as the orchestrator). Edit `model:` in
+  `mentor/agent.md` for a stronger one, then run `mentor.sh on`. Content goes to a cloud
+  model, so follow your employer's rules before using it on work code.
+- `mentor.sh on` backs up a locally edited installed agent to `mentor.md.bak`. Edit the
+  repo copy, not the installed one.
+- Test: `bash ai/kiro/mentor/tests/test-mentor.sh` (disposable dirs only).
+
 ## Project template
 
 `project/template/` is stack-neutral guidance, not an app scaffold. Merge into existing
